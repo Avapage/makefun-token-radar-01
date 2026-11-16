@@ -325,12 +325,14 @@ export function buildBoard(snapshot: Snapshot): { board: BoardRow[]; stats: Peer
     implied_value_usd: s.v.implied,
     signal: s.signal,
     model: {
-      multiple: round4(s.v.multiple),
+      // Full precision on purpose: the dashboard recomputes the implied value from these very
+      // factors and must land on the board's number to the dollar.
+      multiple: s.v.multiple,
       multiple_basis: s.v.basis,
       multiple_peers: s.v.peers,
-      growth_factor: round4(s.v.growth_factor),
-      durability_factor: round4(s.v.durability_factor),
-      breadth_factor: round4(s.v.breadth_factor),
+      growth_factor: s.v.growth_factor,
+      durability_factor: s.v.durability_factor,
+      breadth_factor: s.v.breadth_factor,
     },
     farm_steps: farmPlan(s.p, s.v.age_days),
   }));
