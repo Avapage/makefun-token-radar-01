@@ -1,38 +1,31 @@
+# Token Launch Radar
+
 [![make.fun · token-radar-01](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 [![rank](https://make.fun/badge/token-radar-01/Avapage/makefun-token-radar-01/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 [![reward](https://make.fun/badge/token-radar-01/Avapage/makefun-token-radar-01/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 
-# Launch Radar — a token-radar-01 entry
+A local-first radar for protocols whose DefiLlama record currently has no token. It ranks a modelled launch value from TVL, seven-day TVL change, and tracking age; separates protocols with a token record; and gives each ranked protocol a costed activity plan.
 
-A radar for protocol token launches, built from one sealed DefiLlama snapshot
-(`as_of` in the data; the snapshot never updates and the program never uses the network).
+No-token status is a source-record observation, not proof. Implied values are a transparent scoring lens, not a price forecast. The snapshot does not confirm an airdrop or incentives.
+
+> Preview status: this branch updates the model and dashboard. The images in `screenshots/` show the earlier 200-row build and must be replaced with captures of this 178-row build before bounty submission.
 
 ## Run it
 
-    mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts --input <dir-or-file>
+Requires Node.js 22.18 or later. From this repository, point the entry at the competition snapshot:
 
-`main.ts` (Node 22, standard library only) reads `snapshot.json`, writes
-`board.json` (the ranked board the scorer reads), `data.js` (the dashboard's
-dataset), copies `dashboard/` and `screenshots/` into the output, and writes
-`dossier.json` last, with the vendored `vendor/makefun-board.ts`, byte for byte
-as the scorer rebuilds it. Two runs over the same snapshot write the same bytes.
+```sh
+MAKEFUN_OUTPUT_DIR=out node main.ts --input /path/to/snapshot.json
+```
 
-## The model (lib/model.ts, model version launch-radar-2)
+The command writes `out/board.json`, the static dashboard data, the dashboard and screenshots, and `out/dossier.json`. Open `out/dashboard/index.html` in a browser to explore the board, filter by category or search, and select a protocol for its detail view.
 
-Candidates: every protocol that records no token of its own, minus wrapped,
-staked, bridged and versioned products of assets that already trade, exchange
-products and Bitcoin products — those are set aside with their reasons, and
-the snapshot's 40-slug watchlist is always ranked in full. Already-trading
-protocols are shown separately at the market's own market cap.
+## Model
 
-Implied value = TVL x peer multiple x growth x durability x breadth, where the
-peer multiple is the median market-cap/TVL of the snapshot's own tokenized
-protocols — the protocol's category median when at least four peers carry it,
-else its category family's median (one vote per category), else the global
-peer median. Exchange and chain gas tokens are excluded from the peers. No
-protocol name is special-cased; the dashboard's detail view recomputes each
-row from the same factors and shows the working.
+The same formula scores every pre-token row:
 
-Each row also carries a farm signal (0-100: size, momentum, durability) and a
-six-step farm plan with a cost and a time for every step, generated from the
-protocol's category family, cheapest chain, size and age.
+```text
+implied value = round(TVL × 0.25 × (1 + clamp(7d change, -60%, 120%) / 100 × 0.5) × (0.6 + min(tracking age, 1,095 days) / 1,095 × 0.4))
+```
+
+The board covers the full $50M watchlist and adds up to 160 eligible below-floor protocols selected by implied value. Protocols with a token record are shown separately using their recorded market cap.
